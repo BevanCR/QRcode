@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>ICON1 Fault Report</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.5 system-ui, sans-serif;
+      color: #17212b;
+      background: #edf1f4;
+    }
+    body {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+    header, main {
+      background: #fff;
+      border: 1px solid #d5dce2;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 4px; font-size: 1.4rem; }
+    p { margin: 0; color: #4a5967; }
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 14px/1.55 ui-monospace, monospace;
+    }
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 16px;
+      color: white;
+      background: #155eef;
+      font: inherit;
+      font-weight: 600;
+    }
+    #error { color: #b42318; }
+    @media print {
+      :root { background: white; }
+      body { max-width: none; padding: 0; }
+      header, main { border: 0; padding: 0; }
+      button { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ICON1 Fault Report</h1>
+    <p id="status">Preparing report…</p>
+  </header>
+  <main>
+    <pre id="report"></pre>
+    <p id="error" role="alert"></p>
+  </main>
+  <button id="print" type="button" hidden>Print / Save as PDF</button>
+  <script>
+    "use strict";
+    const encoded = new URLSearchParams(location.hash.slice(1)).get("r");
+    const report = document.getElementById("report");
+    const status = document.getElementById("status");
+    const error = document.getElementById("error");
+    const printButton = document.getElementById("print");
+
+    if (!encoded) {
+      status.textContent = "No report data found.";
+      error.textContent = "Open this page by scanning the report QR code.";
+    } else {
+      try {
+        const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+        const binary = atob(base64 + "=".repeat((4 - base64.length % 4) % 4));
+        const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+        report.textContent = new TextDecoder().decode(bytes);
+        status.textContent = "Report decoded on this device. It is not uploaded.";
+        printButton.hidden = false;
+        printButton.addEventListener("click", () => window.print());
+      } catch {
+        status.textContent = "The report could not be decoded.";
+        error.textContent = "Scan the QR code again or check that the URL is complete.";
+      }
+    }
+  </script>
+</body>
+</html>
